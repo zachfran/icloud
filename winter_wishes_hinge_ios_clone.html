@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <!-- iOS Fullscreen Home Screen Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Hinge" />
+  <title>Winter Wishes — Hinge</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter (iOS Sans) & Playfair Display (Hinge Editorial Serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,800;1,600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --hinge-white: #FFFFFF;
+      --hinge-bg: #F5F5F5;
+      --hinge-text: #1A1A1A;
+      --hinge-green: #228B5A;
+      --hinge-heart: #A68B7C;
+      --hinge-purple: #7A3E9D;
+      --hinge-nav: #1A1A1A;
+      --hinge-nav-inactive: #7A7A7A;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #111111;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      color: var(--hinge-text);
+      overflow: hidden;
+    }
+
+    .font-hinge-serif {
+      font-family: Georgia, 'Playfair Display', 'Times New Roman', serif;
+    }
+
+    /* Full-bleed on phones; centered 390px container on desktop */
+    #app-container {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      background-color: var(--hinge-bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 481px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #121214;
+      }
+      #app-container {
+        width: 390px;
+        height: 844px;
+        max-height: 95vh;
+        border-radius: 36px;
+        box-shadow: 0 25px 70px rgba(0, 0, 0, 0.7);
+      }
+    }
+
+    /* Hide scrollbars cleanly */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Card & Button Shadows matching real Hinge iOS */
+    .hinge-prompt-shadow {
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+    .hinge-heart-shadow {
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+    .hinge-x-shadow {
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+    }
+
+    /* Animations */
+    @keyframes springPop {
+      0%   { transform: scale(1); }
+      35%  { transform: scale(0.84); }
+      70%  { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    .animate-spring {
+      animation: springPop 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes slideOutLeft {
+      0%   { transform: translateX(0); opacity: 1; }
+      100% { transform: translateX(-105%); opacity: 0; }
+    }
+    .anim-exit-left {
+      animation: slideOutLeft 320ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+    }
+
+    @keyframes slideOutUp {
+      0%   { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-40px) scale(0.96); opacity: 0; }
+    }
+    .anim-exit-like {
+      animation: slideOutUp 300ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+    }
+
+    @keyframes fadeSlideIn {
+      0%   { transform: translateY(22px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    .anim-enter {
+      animation: fadeSlideIn 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes sheetSlideUp {
+      0%   { transform: translateY(100%); }
+      100% { transform: translateY(0); }
+    }
+    .anim-sheet-up {
+      animation: sheetSlideUp 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-container">
+    <!-- =================================================================== -->
+    <!-- 1. STICKY WHITE TOP HEADER (EXACT HINGE iOS)                        -->
+    <!-- =================================================================== -->
+    <header
+      id="hinge-header"
+      class="bg-white sticky top-0 z-20 shrink-0 px-4 pb-3 border-b border-black/[0.04]"
+      style="padding-top: calc(var(--safe-top) + 10px);"
+    >
+      <!-- Top Utility Row: Undo Arrow + Filter Sliders -->
+      <div class="flex items-center justify-end gap-4 mb-2">
+        <button
+          id="undo-btn"
+          aria-label="Undo last swipe"
+          class="w-8 h-8 flex items-center justify-center rounded-full active:scale-90 transition-all text-[#D0D0D0]"
+          disabled
+        >
+          <!-- Hinge Undo Curved Arrow -->
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 14L4 9l5-5" />
+            <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11" />
+          </svg>
+        </button>
+
+        <button
+          id="filter-btn"
+          aria-label="Preferences"
+          class="w-8 h-8 flex items-center justify-center rounded-full text-[#1A1A1A] active:scale-90 transition-transform"
+        >
+          <!-- 3-Line Filter / Sliders Icon -->
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <circle cx="9" cy="6" r="2" fill="#FFFFFF" stroke="currentColor" stroke-width="2" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <circle cx="15" cy="12" r="2" fill="#FFFFFF" stroke="currentColor" stroke-width="2" />
+            <line x1="4" y1="18" x2="20" y2="18" />
+            <circle cx="10" cy="18" r="2" fill="#FFFFFF" stroke="currentColor" stroke-width="2" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Profile Name Row: Bold Name + Green Dot "Active today" + ••• -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-baseline gap-2.5 min-w-0">
+          <h1
+            id="profile-name"
+            class="text-[26px] font-bold text-[#1A1A1A] leading-none truncate"
+            style="letter-spacing: -0.5px;"
+          >
+            Normal Clothes
+          </h1>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="w-[7px] h-[7px] rounded-full bg-[#228B5A] inline-block"></span>
+            <span id="profile-status" class="text-[13px] font-medium text-[#228B5A] leading-none">
+              Active today
+            </span>
+          </div>
+        </div>
+
+        <!-- Horizontal Three-Dot Menu (Opens Photo Swap & Filming Controls) -->
+        <button
+          id="menu-btn"
+          aria-label="More options"
+          class="w-8 h-8 flex items-center justify-center rounded-full text-[#1A1A1A] active:scale-90 transition-transform shrink-0"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="5" cy="12" r="1.9" />
+            <circle cx="12" cy="12" r="1.9" />
+            <circle cx="19" cy="12" r="1.9" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- 2. SCROLLABLE PROFILE FEED (#F5F5F5)                                -->
+    <!-- =================================================================== -->
+    <main
+      id="feed-scroll"
+      class="flex-1 overflow-y-auto no-scrollbar bg-[#F5F5F5] px-[14px] pt-[14px] pb-[100px]"
+    >
+      <div id="profile-content" class="flex flex-col gap-[14px] will-change-transform">
+        <!-- FIRST CARD: Large Photo Card (4 / 4.3 aspect ratio) -->
+        <section class="relative w-full rounded-[14px] overflow-hidden bg-neutral-200" style="aspect-ratio: 4 / 4.3;">
+          <img
+            id="profile-photo"
+            src=""
+            alt="Profile photo"
+            class="w-full h-full object-cover object-center"
+          />
+          <!-- Graceful Fallback if Offline -->
+          <div id="photo-fallback" class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-neutral-200 to-neutral-300 text-neutral-700">
+            <p id="fallback-title" class="font-hinge-serif text-2xl font-bold"></p>
+            <p class="text-xs mt-1 opacity-75">Tap ••• to upload a photo</p>
+          </div>
+
+          <!-- Floating Hinge Heart Button (Photo) -->
+          <button
+            data-like-target="photo"
+            aria-label="Like photo"
+            class="heart-btn absolute bottom-3.5 right-3.5 w-[48px] h-[48px] rounded-full bg-white hinge-heart-shadow flex items-center justify-center transition-transform active:scale-90"
+          >
+            <!-- Signature Hinge Heart SVG injected by JS -->
+          </button>
+        </section>
+
+        <!-- SECOND CARD: Pure White Hinge Prompt Card -->
+        <section class="relative bg-white rounded-[14px] px-[22px] pt-[26px] pb-[44px] hinge-prompt-shadow">
+          <p id="prompt-label" class="text-[15px] font-semibold text-[#1A1A1A] mb-3 leading-snug">
+            My ideal school week
+          </p>
+          <p id="prompt-answer" class="font-hinge-serif text-[29px] font-bold text-[#1A1A1A] leading-[1.2] pr-6">
+            Wearing the exact same gray hoodie 5 days in a row
+          </p>
+
+          <!-- Floating Hinge Heart Button (Prompt) -->
+          <button
+            data-like-target="prompt"
+            aria-label="Like prompt"
+            class="heart-btn absolute bottom-3.5 right-3.5 w-[48px] h-[48px] rounded-full bg-white hinge-heart-shadow flex items-center justify-center transition-transform active:scale-90"
+          >
+            <!-- Signature Hinge Heart SVG injected by JS -->
+          </button>
+        </section>
+
+        <!-- THIRD CARD (Visible on Scroll): Compact Hinge Vitals Strip -->
+        <section class="bg-white rounded-[14px] px-4 py-3.5 hinge-prompt-shadow">
+          <div class="flex items-center divide-x divide-neutral-200 overflow-x-auto no-scrollbar text-[13px] font-medium text-[#1A1A1A]">
+            <div class="flex items-center gap-2 pr-3.5 shrink-0">
+              <span>📅</span>
+              <span id="vital-tag">Spirit Day</span>
+            </div>
+            <div class="flex items-center gap-2 px-3.5 shrink-0">
+              <span>📍</span>
+              <span>School Hallways</span>
+            </div>
+            <div class="flex items-center gap-2 pl-3.5 shrink-0">
+              <span>❄️</span>
+              <span>Winter Wishes</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- 3. FLOATING BOTTOM-LEFT 'X' DISMISS BUTTON                          -->
+    <!-- =================================================================== -->
+    <button
+      id="pass-btn"
+      aria-label="Pass"
+      class="absolute left-[16px] z-30 w-[60px] h-[60px] rounded-full bg-white hinge-x-shadow flex items-center justify-center text-[#1A1A1A] active:scale-90 transition-transform"
+      style="bottom: calc(84px + var(--safe-bottom));"
+    >
+      <!-- Signature Hinge X with subtle center gap -->
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.6" stroke-linecap="round">
+        <line x1="5" y1="5" x2="10.2" y2="10.2" />
+        <line x1="13.8" y1="13.8" x2="19" y2="19" />
+        <line x1="19" y1="5" x2="5" y2="19" />
+      </svg>
+    </button>
+
+    <!-- =================================================================== -->
+    <!-- 4. FINALE SCREEN: "IT'S A MATCH!"                                   -->
+    <!-- =================================================================== -->
+    <div
+      id="match-screen"
+      class="hidden absolute inset-0 z-40 bg-[#141416] text-white flex flex-col justify-between px-6 overflow-y-auto no-scrollbar"
+      style="padding-top: calc(var(--safe-top) + 32px); padding-bottom: calc(88px + var(--safe-bottom));"
+    >
+      <div class="text-center mt-2">
+        <div class="w-12 h-12 rounded-full bg-[#7A3E9D]/25 border border-[#7A3E9D]/50 flex items-center justify-center mx-auto mb-3">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#B57EDC">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+          </svg>
+        </div>
+        <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C89EE8] mb-1">
+          Winter Wishes Spirit Week
+        </p>
+        <h2 class="font-hinge-serif text-[36px] font-bold leading-tight">
+          It's a Match!
+        </h2>
+        <p class="text-sm text-neutral-400 mt-1.5">
+          Your official Monday–Friday lineup is locked in.
+        </p>
+      </div>
+
+      <!-- Full Schedule Card -->
+      <div class="bg-white/[0.06] border border-white/10 rounded-[14px] p-4 my-5 space-y-2.5">
+        <div class="flex items-center justify-between py-1.5 border-b border-white/10">
+          <span class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Mon</span>
+          <span class="font-hinge-serif text-[16px] font-bold text-white">Winter PJs + Stuffed Animal</span>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-white/10">
+          <span class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Tue</span>
+          <span class="font-hinge-serif text-[16px] font-bold text-white">Blizzard Day</span>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-white/10">
+          <span class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Wed</span>
+          <span class="font-hinge-serif text-[16px] font-bold text-white">Flannel vs. Puffer</span>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-white/10">
+          <span class="text-xs font-semibold uppercase tracking-wider text-neutral-400">Thu</span>
+          <span class="font-hinge-serif text-[16px] font-bold text-white">Hats + Stockings</span>
+        </div>
+        <div class="flex items-center justify-between py-1.5">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[#C89EE8]">Fri</span>
+          <span class="font-hinge-serif text-[16px] font-bold text-white">Ugly Sweater</span>
+        </div>
+      </div>
+
+      <div class="text-center space-y-4">
+        <p class="font-hinge-serif italic text-[15px] text-neutral-300">
+          "Designed to be dressed up for."
+        </p>
+        <button
+          id="restart-match-btn"
+          class="px-6 py-2.5 rounded-full bg-white text-[#1A1A1A] text-xs font-semibold tracking-wide active:scale-95 transition-transform"
+        >
+          Restart Deck
+        </button>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 5. BOTTOM NAVIGATION BAR (#1A1A1A, EXACT HINGE ICONS & BADGES)      -->
+    <!-- =================================================================== -->
+    <nav
+      class="shrink-0 bg-[#1A1A1A] flex items-center justify-around px-2 z-50 border-t border-white/[0.06]"
+      style="height: calc(64px + var(--safe-bottom)); padding-bottom: var(--safe-bottom);"
+    >
+      <!-- 1. White Hinge 'H' Logo (Active) -->
+      <button aria-label="Discover" class="w-12 h-12 flex items-center justify-center text-white">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M5.5 4.5V19.5M16.5 4.5V19.5" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" />
+          <path d="M5.5 12.5C9.5 12.5 13 10.5 19.5 9.5" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <!-- 2. Gray Outlined Star (Standouts) -->
+      <button aria-label="Standouts" class="w-12 h-12 flex items-center justify-center text-[#7A7A7A]">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round">
+          <polygon points="12 2.5 15.09 8.76 22 9.77 17 14.64 18.18 21.52 12 18.27 5.82 21.52 7 14.64 2 9.77 8.91 8.76 12 2.5" />
+        </svg>
+      </button>
+
+      <!-- 3. Gray Outlined Heart with Purple Badge '3' -->
+      <button aria-label="Likes You" class="relative w-12 h-12 flex items-center justify-center text-[#7A7A7A]">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l3.2-3.2" />
+          <path d="M18.2 15.03l2.64-2.64a5.5 5.5 0 0 0 0-7.78" />
+        </svg>
+        <span class="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#7A3E9D] text-white text-[10px] font-bold flex items-center justify-center leading-none">
+          3
+        </span>
+      </button>
+
+      <!-- 4. Gray Outlined Chat Bubble with Purple Badge '1' -->
+      <button aria-label="Matches" class="relative w-12 h-12 flex items-center justify-center text-[#7A7A7A]">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+        </svg>
+        <span class="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#7A3E9D] text-white text-[10px] font-bold flex items-center justify-center leading-none">
+          1
+        </span>
+      </button>
+
+      <!-- 5. Small Circular User Profile Thumbnail (26px) -->
+      <button aria-label="Profile" class="w-12 h-12 flex items-center justify-center">
+        <img
+          src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80"
+          onerror="this.src='https://placehold.co/60x60/333333/ffffff?text=Me'"
+          alt="Your profile"
+          class="w-[26px] h-[26px] rounded-full object-cover ring-1 ring-white/25"
+        />
+      </button>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- 6. OPTIONAL FULL HINGE LIKE BOTTOM SHEET                            -->
+    <!-- =================================================================== -->
+    <div
+      id="like-sheet-backdrop"
+      class="hidden absolute inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end"
+    >
+      <div
+        class="anim-sheet-up w-full bg-[#F5F5F5] rounded-t-[22px] p-5 shadow-2xl"
+        style="padding-bottom: calc(var(--safe-bottom) + 20px);"
+      >
+        <div class="flex items-center justify-between mb-3">
+          <h3 id="like-sheet-name" class="text-[20px] font-bold text-[#1A1A1A]">Monday</h3>
+          <button id="close-like-sheet" class="text-sm font-semibold text-neutral-500 px-2 py-1">Cancel</button>
+        </div>
+
+        <!-- Preview of Liked Item -->
+        <div id="like-sheet-preview" class="bg-white rounded-[14px] p-4 mb-3.5 hinge-prompt-shadow">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Comment Input -->
+        <input
+          id="like-comment-input"
+          type="text"
+          placeholder="Add a comment..."
+          class="w-full bg-white rounded-[12px] px-4 py-3 text-[14px] text-[#1A1A1A] placeholder-neutral-400 border border-neutral-200 focus:outline-none focus:border-[#7A3E9D] mb-4"
+        />
+
+        <!-- Purple Send Like Button -->
+        <button
+          id="confirm-send-like"
+          class="w-full py-3.5 rounded-full bg-[#7A3E9D] text-white text-[15px] font-semibold active:scale-[0.98] transition-transform"
+        >
+          Send Like
+        </button>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 7. HIDDEN PHOTO SWAP & FILMING CONTROLS (INSIDE ••• MENU)           -->
+    <!-- =================================================================== -->
+    <div
+      id="controls-backdrop"
+      class="hidden absolute inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end"
+    >
+      <div
+        class="anim-sheet-up w-full max-h-[86%] bg-white text-[#1A1A1A] rounded-t-[24px] p-5 overflow-y-auto no-scrollbar shadow-2xl"
+        style="padding-bottom: calc(var(--safe-bottom) + 22px);"
+      >
+        <div class="w-10 h-1 bg-neutral-300 rounded-full mx-auto mb-4"></div>
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-[17px] font-bold">Filming &amp; Photo Controls</h3>
+            <p class="text-[12px] text-neutral-500">Swap photos from your Camera Roll anytime</p>
+          </div>
+          <button id="close-controls-btn" class="w-8 h-8 rounded-full bg-neutral-100 flex items-center justify-center text-neutral-600 font-bold">
+            ✕
+          </button>
+        </div>
+
+        <!-- Like Style Toggle -->
+        <div class="mb-4 p-3.5 rounded-2xl bg-[#F5F5F5]">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-neutral-500 mb-2">Like Button Style</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button data-like-mode="quick" class="like-mode-btn py-2 px-2.5 rounded-xl text-[12px] font-semibold bg-[#1A1A1A] text-white">
+              Quick Like (Video)
+            </button>
+            <button data-like-mode="sheet" class="like-mode-btn py-2 px-2.5 rounded-xl text-[12px] font-semibold bg-white text-[#1A1A1A] border border-neutral-200">
+              Full Hinge Popup
+            </button>
+          </div>
+        </div>
+
+        <!-- Sound Toggle -->
+        <div class="mb-4 px-3.5 py-3 rounded-2xl bg-[#F5F5F5] flex items-center justify-between">
+          <div>
+            <p class="text-[13px] font-semibold">UI Sound Effects</p>
+            <p class="text-[11px] text-neutral-500">Soft thud on X, crisp chime on Like</p>
+          </div>
+          <input id="sfx-toggle" type="checkbox" checked class="w-5 h-5 accent-[#7A3E9D]" />
+        </div>
+
+        <!-- Quick Jump for Retakes -->
+        <div class="mb-4">
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-neutral-500">Jump to Profile (Retakes)</p>
+            <button id="controls-restart-btn" class="text-[12px] font-semibold text-[#7A3E9D]">Restart</button>
+          </div>
+          <div id="jump-grid" class="grid grid-cols-2 gap-1.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Swap Photos List -->
+        <div class="pt-3 border-t border-neutral-200">
+          <div class="flex items-center justify-between mb-2.5">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-neutral-500">Swap Profile Photos</p>
+            <button id="reset-photos-btn" class="text-[12px] font-semibold text-rose-600">Reset Photos</button>
+          </div>
+          <div id="photo-swap-list" class="space-y-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * PROFILES DATA (8 PROFILES: 3 LAME WARM-UPS + 5 WINTER WISHES SPIRIT DAYS)
+     * Swap `photo` URLs here or upload directly from your iPhone via the ••• menu.
+     * =========================================================================
+     */
+    const PROFILES = [
+      {
+        id: 0,
+        name: "Normal Clothes",
+        status: "Active today",
+        prompt: "My ideal school week",
+        answer: "Wearing the exact same gray hoodie 5 days in a row",
+        tag: "Lame",
+        photo: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        id: 1,
+        name: "Pop Quiz",
+        status: "Active today",
+        prompt: "My most irrational fear",
+        answer: "Actually having fun before winter break",
+        tag: "Lame",
+        photo: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        id: 2,
+        name: "Zero Spirit",
+        status: "Active today",
+        prompt: "A life goal of mine",
+        answer: "Staring blankly at the clock until 3:00 PM",
+        tag: "Lame",
+        photo: "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        id: 3,
+        name: "Monday",
+        status: "Active today",
+        prompt: "My ideal Monday morning",
+        answer: "Winter PJs + Stuffed Animal",
+        tag: "Spirit Day",
+        photo: "https://images.unsplash.com/photo-1512909006721-3d6018887383?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        id: 4,
+        name: "Tuesday",
+        status: "Active today",
+        prompt: "A non-negotiable for December",
+        answer: "All-white fit for Blizzard Day",
+        tag: "Spirit Day",
+        photo: "https://images.unsplash.com/photo-1483921020237-2ff51e8e4b22?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        id: 5,
+        name: "Wednesday",
+        status: "Active today",
+        prompt: "My most controversial opinion",
+        answer: "Flannel vs. Puffer — pick a side",
+        tag: "Spirit Day",
+        photo: "https://images.unsplash.com/photo-1516762689617-e1cffcef479d?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        id: 6,
+        name: "Thursday",
+        status: "Active today",
+        prompt: "Green flags I look for",
+        answer: "Winter Hats + Festive Stockings",
+        tag: "Spirit Day",
+        photo: "https://images.unsplash.com/photo-1510936111840-65e151ad71bb?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        id: 7,
+        name: "Friday",
+        status: "Active today",
+        prompt: "I'm looking for someone who",
+        answer: "Shows up in the loudest Ugly Sweater",
+        tag: "Spirit Day",
+        photo: "https://images.unsplash.com/photo-1543589077-47d81606c1bf?auto=format&fit=crop&w=800&q=80"
+      }
+    ];
+
+    // =========================================================================
+    // APP STATE
+    // =========================================================================
+    const state = {
+      currentIndex: 0,
+      history: [],
+      isAnimating: false,
+      likeMode: "quick", // 'quick' | 'sheet'
+      sfxEnabled: true,
+      customPhotos: {} // { [id]: objectURL }
+    };
+
+    // =========================================================================
+    // WEB AUDIO API SOUND EFFECTS
+    // =========================================================================
+    let audioCtx = null;
+
+    function playSfx(type) {
+      if (!state.sfxEnabled) return;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        if (type === "pass") {
+          // Subtle soft low thud
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(155, now);
+          osc.frequency.exponentialRampToValueAtTime(68, now + 0.11);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.13);
+        } else if (type === "like") {
+          // Crisp pleasant chime
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(540, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.09);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.19);
+        } else if (type === "match") {
+          // Match chord
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            const t = now + i * 0.08;
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.13, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.4);
+          });
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // SIGNATURE HINGE HEART SVG (with slight lower-right stroke gap)
+    // =========================================================================
+    function getHingeHeartSVG(filled = false) {
+      if (filled) {
+        return `
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="#7A3E9D">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+          </svg>
+        `;
+      }
+      return `
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#A68B7C" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l3.35-3.35" />
+          <path d="M18.3 14.93l2.54-2.54a5.5 5.5 0 0 0 0-7.78" />
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // DOM REFERENCES
+    // =========================================================================
+    const elName = document.getElementById("profile-name");
+    const elStatus = document.getElementById("profile-status");
+    const elPhoto = document.getElementById("profile-photo");
+    const elPhotoFallback = document.getElementById("photo-fallback");
+    const elFallbackTitle = document.getElementById("fallback-title");
+    const elPromptLabel = document.getElementById("prompt-label");
+    const elPromptAnswer = document.getElementById("prompt-answer");
+    const elVitalTag = document.getElementById("vital-tag");
+    const elFeedScroll = document.getElementById("feed-scroll");
+    const elProfileContent = document.getElementById("profile-content");
+
+    const elUndoBtn = document.getElementById("undo-btn");
+    const elPassBtn = document.getElementById("pass-btn");
+    const elHeartBtns = document.querySelectorAll(".heart-btn");
+    const elMatchScreen = document.getElementById("match-screen");
+
+    // Like Sheet
+    const elLikeSheetBackdrop = document.getElementById("like-sheet-backdrop");
+    const elLikeSheetName = document.getElementById("like-sheet-name");
+    const elLikeSheetPreview = document.getElementById("like-sheet-preview");
+    const elLikeCommentInput = document.getElementById("like-comment-input");
+    const elConfirmSendLike = document.getElementById("confirm-send-like");
+    const elCloseLikeSheet = document.getElementById("close-like-sheet");
+
+    // Controls Sheet
+    const elMenuBtn = document.getElementById("menu-btn");
+    const elControlsBackdrop = document.getElementById("controls-backdrop");
+    const elCloseControlsBtn = document.getElementById("close-controls-btn");
+    const elJumpGrid = document.getElementById("jump-grid");
+    const elPhotoSwapList = document.getElementById("photo-swap-list");
+    const elResetPhotosBtn = document.getElementById("reset-photos-btn");
+    const elSfxToggle = document.getElementById("sfx-toggle");
+
+    // =========================================================================
+    // RENDER PROFILE
+    // =========================================================================
+    function getProfilePhoto(profile) {
+      return state.customPhotos[profile.id] || profile.photo;
+    }
+
+    function updateUndoButton() {
+      const canUndo = state.history.length > 0;
+      elUndoBtn.disabled = !canUndo;
+      elUndoBtn.style.color = canUndo ? "#1A1A1A" : "#D0D0D0";
+    }
+
+    function renderProfile(animate = false) {
+      const profile = PROFILES[state.currentIndex];
+      if (!profile) return;
+
+      elMatchScreen.classList.add("hidden");
+      elPassBtn.classList.remove("hidden");
+
+      elName.textContent = profile.name;
+      elStatus.textContent = profile.status;
+      elPromptLabel.textContent = profile.prompt;
+      elPromptAnswer.textContent = profile.answer;
+      elVitalTag.textContent = profile.tag;
+
+      // Photo + fallback handling
+      elPhotoFallback.classList.add("hidden");
+      elPhoto.classList.remove("hidden");
+      elPhoto.src = getProfilePhoto(profile);
+      elPhoto.onerror = () => {
+        elPhoto.classList.add("hidden");
+        elFallbackTitle.textContent = profile.name;
+        elPhotoFallback.classList.remove("hidden");
+      };
+
+      // Reset hearts to outlined
+      elHeartBtns.forEach((btn) => {
+        btn.innerHTML = getHingeHeartSVG(false);
+      });
+
+      // Scroll back to top of feed
+      elFeedScroll.scrollTop = 0;
+
+      // Update Undo arrow state
+      updateUndoButton();
+
+      // Entrance animation
+      elProfileContent.classList.remove("anim-exit-left", "anim-exit-like", "anim-enter");
+      if (animate) {
+        void elProfileContent.offsetWidth;
+        elProfileContent.classList.add("anim-enter");
+      }
+    }
+
+    // =========================================================================
+    // SWIPE / LIKE / UNDO ACTIONS
+    // =========================================================================
+    function advanceNext() {
+      state.history.push(state.currentIndex);
+      if (state.currentIndex < PROFILES.length - 1) {
+        state.currentIndex++;
+        renderProfile(true);
+      } else {
+        showMatchScreen();
+      }
+    }
+
+    function handlePass() {
+      if (state.isAnimating) return;
+      state.isAnimating = true;
+
+      playSfx("pass");
+      elPassBtn.classList.remove("animate-spring");
+      void elPassBtn.offsetWidth;
+      elPassBtn.classList.add("animate-spring");
+
+      elProfileContent.classList.add("anim-exit-left");
+      setTimeout(() => {
+        advanceNext();
+        state.isAnimating = false;
+      }, 330);
+    }
+
+    function executeLike(triggerBtn) {
+      if (state.isAnimating) return;
+      state.isAnimating = true;
+
+      playSfx("like");
+      if (triggerBtn) {
+        triggerBtn.innerHTML = getHingeHeartSVG(true);
+        triggerBtn.classList.remove("animate-spring");
+        void triggerBtn.offsetWidth;
+        triggerBtn.classList.add("animate-spring");
+      }
+
+      setTimeout(() => {
+        elProfileContent.classList.add("anim-exit-like");
+      }, 140);
+
+      setTimeout(() => {
+        advanceNext();
+        state.isAnimating = false;
+      }, 450);
+    }
+
+    function openLikeSheet(targetType) {
+      const profile = PROFILES[state.currentIndex];
+      elLikeSheetName.textContent = profile.name;
+      elLikeCommentInput.value = "";
+
+      if (targetType === "photo") {
+        elLikeSheetPreview.innerHTML = `
+          <img src="${getProfilePhoto(profile)}" class="w-full h-44 object-cover rounded-[10px]" alt="Liked photo" />
+        `;
+      } else {
+        elLikeSheetPreview.innerHTML = `
+          <p class="text-[13px] font-semibold text-[#1A1A1A] mb-1">${profile.prompt}</p>
+          <p class="font-hinge-serif text-[22px] font-bold text-[#1A1A1A] leading-snug">${profile.answer}</p>
+        `;
+      }
+      elLikeSheetBackdrop.classList.remove("hidden");
+    }
+
+    function handleUndo() {
+      if (state.isAnimating || state.history.length === 0) return;
+      state.currentIndex = state.history.pop();
+      renderProfile(true);
+    }
+
+    function showMatchScreen() {
+      elMatchScreen.classList.remove("hidden");
+      elPassBtn.classList.add("hidden");
+      updateUndoButton();
+      playSfx("match");
+    }
+
+    function restartDeck() {
+      state.currentIndex = 0;
+      state.history = [];
+      renderProfile(true);
+    }
+
+    // =========================================================================
+    // CONTROLS SHEET (PHOTO SWAP + RETAKES)
+    // =========================================================================
+    function buildControlsUI() {
+      // Jump buttons
+      elJumpGrid.innerHTML = "";
+      PROFILES.forEach((p, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "py-2 px-2.5 rounded-xl bg-[#F5F5F5] text-left text-[12px] font-medium truncate active:scale-95 transition-transform";
+        btn.textContent = `${idx + 1}. ${p.name}`;
+        btn.onclick = () => {
+          state.currentIndex = idx;
+          renderProfile(true);
+          elControlsBackdrop.classList.add("hidden");
+        };
+        elJumpGrid.appendChild(btn);
+      });
+
+      // Photo Swap List
+      elPhotoSwapList.innerHTML = "";
+      PROFILES.forEach((p) => {
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-between gap-3 p-2 rounded-xl bg-[#F5F5F5]";
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img id="thumb-${p.id}" src="${getProfilePhoto(p)}" class="w-10 h-10 rounded-lg object-cover bg-neutral-300 shrink-0" />
+            <div class="min-w-0">
+              <p class="text-[13px] font-semibold truncate">${p.name}</p>
+              <p class="text-[11px] text-neutral-500 truncate">${p.answer}</p>
+            </div>
+          </div>
+          <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-[#1A1A1A] text-white text-[11px] font-semibold shrink-0 active:scale-95 transition-transform">
+            Replace Photo
+            <input type="file" accept="image/*" class="hidden" data-pid="${p.id}" />
+          </label>
+        `;
+        const input = row.querySelector("input");
+        input.addEventListener("change", (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const url = URL.createObjectURL(file);
+          state.customPhotos[p.id] = url;
+          const thumb = document.getElementById(`thumb-${p.id}`);
+          if (thumb) thumb.src = url;
+          if (state.currentIndex === p.id) {
+            renderProfile(false);
+          }
+        });
+        elPhotoSwapList.appendChild(row);
+      });
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    elPassBtn.addEventListener("click", handlePass);
+    elUndoBtn.addEventListener("click", handleUndo);
+
+    elHeartBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (state.likeMode === "quick") {
+          executeLike(btn);
+        } else {
+          openLikeSheet(btn.dataset.likeTarget);
+        }
+      });
+    });
+
+    elCloseLikeSheet.addEventListener("click", () => {
+      elLikeSheetBackdrop.classList.add("hidden");
+    });
+
+    elConfirmSendLike.addEventListener("click", () => {
+      elLikeSheetBackdrop.classList.add("hidden");
+      executeLike(elHeartBtns[0]);
+    });
+
+    elMenuBtn.addEventListener("click", () => {
+      elControlsBackdrop.classList.remove("hidden");
+    });
+
+    elCloseControlsBtn.addEventListener("click", () => {
+      elControlsBackdrop.classList.add("hidden");
+    });
+
+    elControlsBackdrop.addEventListener("click", (e) => {
+      if (e.target === elControlsBackdrop) elControlsBackdrop.classList.add("hidden");
+    });
+
+    document.querySelectorAll(".like-mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.likeMode = btn.dataset.likeMode;
+        document.querySelectorAll(".like-mode-btn").forEach((b) => {
+          const active = b.dataset.likeMode === state.likeMode;
+          b.className = active
+            ? "like-mode-btn py-2 px-2.5 rounded-xl text-[12px] font-semibold bg-[#1A1A1A] text-white"
+            : "like-mode-btn py-2 px-2.5 rounded-xl text-[12px] font-semibold bg-white text-[#1A1A1A] border border-neutral-200";
+        });
+      });
+    });
+
+    elSfxToggle.addEventListener("change", (e) => {
+      state.sfxEnabled = e.target.checked;
+    });
+
+    elResetPhotosBtn.addEventListener("click", () => {
+      state.customPhotos = {};
+      buildControlsUI();
+      renderProfile(false);
+    });
+
+    document.getElementById("controls-restart-btn").addEventListener("click", () => {
+      restartDeck();
+      elControlsBackdrop.classList.add("hidden");
+    });
+
+    document.getElementById("restart-match-btn").addEventListener("click", restartDeck);
+
+    // Initialize
+    buildControlsUI();
+    renderProfile(false);
+  </script>
+</body>
+</html>
